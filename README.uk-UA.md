@@ -6,9 +6,11 @@
 
 # Cities: Skylines 2 — патчер для macOS / Wine
 
-Усуває збої Wine та забезпечує роботу Paradox Mods у **Cities: Skylines 2** під CrossOver на macOS.
+Усуває збої Wine та забезпечує роботу Paradox Mods у Cities: Skylines 2 під CrossOver на macOS.
 
-**Перевірено:** Гра `v1.5.8f1`–`v1.7.0f1` · CrossOver `26`–`26.3` · macOS `15`–`27` · Apple Silicon (`M3`–`M5`)
+Перевірено: Гра `v1.5.8f1`–`v1.7.0f1` · CrossOver `26`–`26.3` · macOS `15`–`27` · Apple Silicon (`M3`–`M5`)
+
+Документація: [Вирішення проблем і сумісність](docs/troubleshooting.md) *(en)* · [Технічні подробиці](docs/technical.md) *(en)*
 
 ## Швидкий старт
 
@@ -22,10 +24,10 @@ git clone https://github.com/alien-agent/cs2-macos-patcher && cd cs2-macos-patch
 
 | Ситуація | Що робити |
 |---|---|
-| **Після оновлення гри** | `./patch.py` → **Patch** *(повторний запуск безпечний)* |
-| **Після оновлення патчера** | `./patch.py` → **Re-Patch** *(перебудує все начисто з `.bak`)* |
-| **Скасувати всі зміни** | `./patch.py` → **Restore original files** |
-| **Гру не знайдено автоматично** | `./patch.py "/path/to/Cities2_Data/Managed"` |
+| Після оновлення гри | `./patch.py` → Patch *(повторний запуск безпечний)* |
+| Після оновлення патчера | `./patch.py` → Re-Patch *(перебудує все начисто з `.bak`)* |
+| Скасувати всі зміни | `./patch.py` → Restore original files |
+| Гру не знайдено автоматично | `./patch.py "/path/to/Cities2_Data/Managed"` |
 
 ## Рекомендовані налаштування
 
@@ -33,37 +35,32 @@ git clone https://github.com/alien-agent/cs2-macos-patcher && cd cs2-macos-patch
 
 | Налаштування | Значення | Примітка |
 |---|---|---|
-| **Graphics** | **D3DMetal** *(або Auto)* | Якщо на `v1.6.4f1` чорний світ, перемкніть на **DXMT** |
-| **Synchronization** | **MSync** | Для CS2 працює краще за ESync |
-| **DLSS (MetalFX)** | **On** *(Off, якщо вилітає)* | Увімкніть DLSS і в грі; вимкніть у разі вильотів на робочий стіл |
-| **High Resolution Mode** | **On** *(з обмеженою розд. здатністю)* | Обмежте гру до 1080p/1440p або вимкніть на 5K/6K-дисплеях |
-| **Windows version** | **Windows 10 / 11** | Старіші версії ламають .NET |
-| **AVX** | **On** | Швидше під Rosetta (CrossOver 25+) |
+| Graphics | D3DMetal *(або Auto)* | Якщо на `v1.6.4f1` чорний світ, перемкніть на DXMT |
+| Synchronization | MSync | Для CS2 працює краще за ESync |
+| DLSS (MetalFX) | On *(Off, якщо вилітає)* | Увімкніть DLSS і в грі; вимкніть у разі вильотів на робочий стіл |
+| High Resolution Mode | On *(з обмеженою розд. здатністю)* | Обмежте гру до 1080p/1440p або вимкніть на 5K/6K-дисплеях |
+| Windows version | Windows 10 / 11 | Старіші версії ламають .NET |
+| AVX | On | Швидше під Rosetta (CrossOver 25+) |
 
-> **macOS 26+ (Tahoe і новіші)** має найкращу підтримку Metal 4 і MetalFX. У Sequoia (15.x) частина можливостей Metal 4 недоступна.
+> macOS 26+ (Tahoe і новіші) має найкращу підтримку Metal 4 і MetalFX. У Sequoia (15.x) частина можливостей Metal 4 недоступна.
 
 ### Графіка в грі
 
 | Налаштування | Значення |
 |---|---|
-| **Display Mode** | **Fullscreen Windowed** *(швидше за Exclusive Fullscreen)* |
-| **Resolution** | **1080p або 1440p** *(уникайте рідної Retina)* |
-| **Dynamic resolution** | **DLSS Balanced** *(з MetalFX)* або **FSR Quality** |
-| **Performance preference** | **Frame rate** |
-| **VSync · Depth of Field · Motion Blur** | **Disabled** |
+| Display Mode | Fullscreen Windowed *(швидше за Exclusive Fullscreen)* |
+| Resolution | 1080p або 1440p *(уникайте рідної Retina)* |
+| Dynamic resolution | DLSS Balanced *(з MetalFX)* або FSR Quality |
+| Performance preference | Frame rate |
+| VSync · Depth of Field · Motion Blur | Disabled |
 
 ## Часті проблеми
 
-- **Чорний 3D-світ на `v1.6.4f1`:** інтерфейс працює, мапа чорна → змініть Graphics на **DXMT** + **MSync** ([детальніше](docs/troubleshooting.md#black-3d-world-on-v164f1)).
-- **Помилка лаунчера `exit code null` (CrossOver 26.2+):** патчер виправляє це сам → після патчу **повністю закрийте й перезапустіть Steam** у контейнері ([детальніше](docs/troubleshooting.md#launcher-error-exit-code-null)).
-- **Лаунчер не відкривається (другорядна бібліотека Steam):** додайте параметри запуску Steam вручну: `%command% --use-angle=swiftshader --enable-unsafe-swiftshader` ([детальніше](docs/troubleshooting.md#paradox-launcher-wont-open)).
-- **Раптові вильоти на робочий стіл (`assert_cities2.exe_*.dmp`):** вимкніть **DLSS (MetalFX)** у CrossOver ([детальніше](docs/troubleshooting.md#desktop-crashes-with-metalfx-and-dlss)).
-- **Видалені моди повертаються (старі версії патчера):** оновіть патчер і запустіть **Re-Patch** ([детальніше](docs/troubleshooting.md#deleted-mods-reappear)).
-
-## Документація
-
-- **[Вирішення проблем і сумісність](docs/troubleshooting.md)** *(en)* — перевірені версії, докладні рішення, ручне відновлення
-- **[Технічні подробиці](docs/technical.md)** *(en)* — помилки Wine, індекс IL-виправлень, відлагодження й перевірка
+- [Чорний 3D-світ на `v1.6.4f1`](docs/troubleshooting.md#black-3d-world-on-v164f1) — інтерфейс працює, мапа чорна; змініть Graphics на DXMT + MSync.
+- [Помилка лаунчера `exit code null` (CrossOver 26.2+)](docs/troubleshooting.md#launcher-error-exit-code-null) — патчер виправляє це сам; після патчу повністю закрийте й перезапустіть Steam у контейнері.
+- [Лаунчер не відкривається (другорядна бібліотека Steam)](docs/troubleshooting.md#paradox-launcher-wont-open) — додайте параметри запуску Steam вручну: `%command% --use-angle=swiftshader --enable-unsafe-swiftshader`.
+- [Раптові вильоти на робочий стіл (`assert_cities2.exe_*.dmp`)](docs/troubleshooting.md#desktop-crashes-with-metalfx-and-dlss) — вимкніть DLSS (MetalFX) у CrossOver.
+- [Видалені моди повертаються (старі версії патчера)](docs/troubleshooting.md#deleted-mods-reappear) — оновіть патчер і запустіть Re-Patch.
 
 ## Подяки
 

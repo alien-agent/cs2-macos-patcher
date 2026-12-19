@@ -6,9 +6,11 @@
 
 # Cities: Skylines 2 — macOS / Wine Patcher
 
-Fixes Wine crashes and makes Paradox Mods work for **Cities: Skylines 2** under CrossOver on macOS.
+Fixes Wine crashes and makes Paradox Mods work for Cities: Skylines 2 under CrossOver on macOS.
 
-**Tested:** Game `v1.5.8f1`–`v1.7.0f1` · CrossOver `26`–`26.3` · macOS `15`–`27` · Apple Silicon (`M3`–`M5`)
+Tested: Game `v1.5.8f1`–`v1.7.0f1` · CrossOver `26`–`26.3` · macOS `15`–`27` · Apple Silicon (`M3`–`M5`)
+
+Docs: [Troubleshooting & compatibility](docs/troubleshooting.md) · [Technical reference](docs/technical.md)
 
 ## Quick start
 
@@ -22,10 +24,10 @@ git clone https://github.com/alien-agent/cs2-macos-patcher && cd cs2-macos-patch
 
 | Situation | Action |
 |---|---|
-| **After a game update** | `./patch.py` → **Patch** *(safe to re-run)* |
-| **After updating the patcher** | `./patch.py` → **Re-Patch** *(rebuilds cleanly from `.bak`)* |
-| **Undo all changes** | `./patch.py` → **Restore original files** |
-| **Game not found** | `./patch.py "/path/to/Cities2_Data/Managed"` |
+| After a game update | `./patch.py` → Patch *(safe to re-run)* |
+| After updating the patcher | `./patch.py` → Re-Patch *(rebuilds cleanly from `.bak`)* |
+| Undo all changes | `./patch.py` → Restore original files |
+| Game not found | `./patch.py "/path/to/Cities2_Data/Managed"` |
 
 ## Recommended settings
 
@@ -33,37 +35,32 @@ git clone https://github.com/alien-agent/cs2-macos-patcher && cd cs2-macos-patch
 
 | Setting | Recommended | Note |
 |---|---|---|
-| **Graphics** | **D3DMetal** *(or Auto)* | Switch to **DXMT** if the 3D world is black on `v1.6.4f1` |
-| **Synchronization** | **MSync** | Better than ESync for CS2 |
-| **DLSS (MetalFX)** | **On** *(Off if crashing)* | Also enable DLSS in-game; turn Off on desktop crashes |
-| **High Resolution Mode** | **On** *(with capped res)* | Cap in-game resolution to 1080p/1440p, or turn Off on 5K/6K displays |
-| **Windows version** | **Windows 10 / 11** | Older versions break .NET |
-| **AVX** | **On** | Faster under Rosetta (CrossOver 25+) |
+| Graphics | D3DMetal *(or Auto)* | Switch to DXMT if the 3D world is black on `v1.6.4f1` |
+| Synchronization | MSync | Better than ESync for CS2 |
+| DLSS (MetalFX) | On *(Off if crashing)* | Also enable DLSS in-game; turn Off on desktop crashes |
+| High Resolution Mode | On *(with capped res)* | Cap in-game resolution to 1080p/1440p, or turn Off on 5K/6K displays |
+| Windows version | Windows 10 / 11 | Older versions break .NET |
+| AVX | On | Faster under Rosetta (CrossOver 25+) |
 
-> **macOS 26+ (Tahoe and newer)** has the best Metal 4 / MetalFX support. Sequoia (15.x) misses some Metal 4 features.
+> macOS 26+ (Tahoe and newer) has the best Metal 4 / MetalFX support. Sequoia (15.x) misses some Metal 4 features.
 
 ### In-game graphics
 
 | Setting | Recommended |
 |---|---|
-| **Display Mode** | **Fullscreen Windowed** *(faster than Exclusive Fullscreen)* |
-| **Resolution** | **1080p or 1440p** *(avoid native Retina)* |
-| **Dynamic resolution** | **DLSS Balanced** *(with MetalFX)* or **FSR Quality** |
-| **Performance preference** | **Frame rate** |
-| **VSync · Depth of Field · Motion Blur** | **Off** |
+| Display Mode | Fullscreen Windowed *(faster than Exclusive Fullscreen)* |
+| Resolution | 1080p or 1440p *(avoid native Retina)* |
+| Dynamic resolution | DLSS Balanced *(with MetalFX)* or FSR Quality |
+| Performance preference | Frame rate |
+| VSync · Depth of Field · Motion Blur | Off |
 
 ## Common issues
 
-- **Black 3D world on `v1.6.4f1`:** UI works, map is black → switch Graphics to **DXMT** + **MSync** ([details](docs/troubleshooting.md#black-3d-world-on-v164f1)).
-- **Launcher `exit code null` (CrossOver 26.2+):** handled by `patch.py` → **fully quit and restart Steam** inside the bottle after patching ([details](docs/troubleshooting.md#launcher-error-exit-code-null)).
-- **Launcher won't open (secondary Steam library):** set Steam Launch Options manually to `%command% --use-angle=swiftshader --enable-unsafe-swiftshader` ([details](docs/troubleshooting.md#paradox-launcher-wont-open)).
-- **Silent desktop crashes (`assert_cities2.exe_*.dmp`):** turn **DLSS (MetalFX)** Off in CrossOver ([details](docs/troubleshooting.md#desktop-crashes-with-metalfx-and-dlss)).
-- **Deleted mods reappear (old patcher releases):** update and run **Re-Patch** ([details](docs/troubleshooting.md#deleted-mods-reappear)).
-
-## Docs
-
-- **[Troubleshooting & compatibility](docs/troubleshooting.md)** — confirmed versions, detailed workarounds, manual restore
-- **[Technical reference](docs/technical.md)** — Wine bugs, IL-level fix index, debugging & verification
+- [Black 3D world on `v1.6.4f1`](docs/troubleshooting.md#black-3d-world-on-v164f1) — UI works, map is black; switch Graphics to DXMT + MSync.
+- [Launcher `exit code null` (CrossOver 26.2+)](docs/troubleshooting.md#launcher-error-exit-code-null) — handled by `patch.py`; fully quit and restart Steam in the bottle after patching.
+- [Launcher won't open (secondary Steam library)](docs/troubleshooting.md#paradox-launcher-wont-open) — set Steam Launch Options manually to `%command% --use-angle=swiftshader --enable-unsafe-swiftshader`.
+- [Silent desktop crashes (`assert_cities2.exe_*.dmp`)](docs/troubleshooting.md#desktop-crashes-with-metalfx-and-dlss) — turn DLSS (MetalFX) Off in CrossOver.
+- [Deleted mods reappear (old patcher releases)](docs/troubleshooting.md#deleted-mods-reappear) — update and run Re-Patch.
 
 ## Credits
 
