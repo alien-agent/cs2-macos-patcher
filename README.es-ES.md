@@ -6,124 +6,65 @@
 
 # Cities: Skylines 2 — Patcher para macOS / Wine
 
-Corrige fallos y habilita Paradox Mods para **Cities: Skylines 2** ejecutándose bajo CrossOver en macOS.
+Corrige fallos de Wine y hace funcionar Paradox Mods en **Cities: Skylines 2** bajo CrossOver en macOS.
 
-Probado: **CrossOver 26 · Juego v1.5.8f1–v1.6.4f1 · Apple Silicon (M3 Pro → M5 Max)**
+**Probado:** Juego `v1.5.8f1`–`v1.7.0f1` · CrossOver `26`–`26.3` · macOS `15`–`27` · Apple Silicon (`M3`–`M5`)
 
-> [!IMPORTANT]
-> **¿Mundo 3D negro en v1.6.4f1?** La interfaz funciona, pero el terreno, las carreteras y los edificios se ven negros.
-> En los ajustes de la botella cambia **Gráficos** de D3DMetal a **DXMT** y deja **MSync**.
-> Más detalles en [#18](https://github.com/alien-agent/cs2-macos-patcher/issues/18).
+## Inicio rápido
 
----
-
-## Cómo usarlo
-
-Abre Terminal, pega esto y presiona Enter:
+Solo necesitas [Homebrew](https://brew.sh) (si falta `.NET` SDK 9+ o está desactualizado, el parche lo instala automáticamente).
 
 ```bash
 git clone https://github.com/alien-agent/cs2-macos-patcher && cd cs2-macos-patcher && ./patch.py
 ```
 
-`patch.py` es una herramienta **guiada e interactiva**. Te guía a través de:
+`patch.py` es interactivo y muestra una vista previa antes de escribir nada. Encuentra el juego en tus botellas de CrossOver (incluidas carpetas personalizadas), guarda copias de seguridad en `*.bak`, aplica todas las correcciones (inicio, assets, menú de pausa, fijación de redes elevadas, Paradox Mods) y repara el Paradox Launcher.
 
-1. **Encuentra tu juego** automáticamente en todas las botellas de CrossOver (incluidas las carpetas de botellas personalizadas configuradas en los ajustes de CrossOver) e indica si ya está parcheado
-2. **Muestra una vista previa del cambio** (una ejecución de prueba que no escribe nada) y luego te pide confirmar
-3. **Aplica todas las correcciones** — inicio, activos, menú de pausa, fijación de redes, Paradox Mods — y hace una copia de seguridad de los originales en `*.bak`
-4. Instala dotnet automáticamente a través de Homebrew si es necesario
+| Situación | Qué hacer |
+|---|---|
+| **Tras actualizar el juego** | `./patch.py` → **Patch** *(siempre es seguro volver a ejecutarlo)* |
+| **Tras actualizar el patcher** | `./patch.py` → **Re-Patch** *(reconstruye desde los `.bak` originales)* |
+| **Deshacer los cambios** | `./patch.py` → **Restore original files** |
+| **No se encuentra el juego** | `./patch.py "/path/to/Cities2_Data/Managed"` |
 
-> **¿Sin dotnet?** No hay problema, el parche lo instala por ti. Solo necesitas [Homebrew](https://brew.sh).
->
-> Si dotnet ya está instalado, el parche verifica que pueda compilar las correcciones (SDK 9 o más reciente) e instala un SDK actual a través de Homebrew si el tuyo es demasiado antiguo (por ejemplo, un .NET 6 residual).
+## Configuración recomendada
 
-### Tras una actualización del juego
+### Botella de CrossOver
 
-Vuelve a ejecutar `./patch.py` y aplica el parche de nuevo. Tanto la vista previa como el parche detectan los archivos ya parcheados y los omiten, luego aplican cualquier corrección nueva a los DLL actualizados: es siempre seguro volver a ejecutarlo.
+| Ajuste | Recomendado | Nota |
+|---|---|---|
+| **Gráficos** | **D3DMetal** *(o Auto)* | Cambia a **DXMT** si el mundo 3D sale negro en `v1.6.4f1` |
+| **Sincronización** | **MSync** | Funciona mejor que ESync en CS2 |
+| **DLSS (MetalFX)** | **Activado** *(Desactívalo si falla)* | Activa DLSS también en el juego; desactívalo ante cierres inesperados |
+| **Modo de Alta Resolución** | **Activado** *(con resolución limitada)* | Limita el juego a 1080p/1440p o desactívalo en pantallas 5K/6K |
+| **Versión de Windows** | **Windows 10 / 11** | Versiones anteriores rompen .NET |
+| **AVX** | **Activado** | Más rápido bajo Rosetta (CrossOver 25+) |
 
-### ¿No se encuentra el juego automáticamente?
+> **macOS 26+ (Tahoe y posteriores)** ofrece el mejor soporte para Metal 4 / MetalFX. En Sequoia (15.x) faltan algunas funciones de Metal 4.
 
-Pasa la carpeta Managed directamente:
+### Gráficos dentro del juego
 
-```bash
-./patch.py "/path/to/Cities2_Data/Managed"
-```
+| Ajuste | Recomendado |
+|---|---|
+| **Modo de visualización** | **Pantalla completa en ventana** *(más rápido que exclusiva)* |
+| **Resolución** | **1080p o 1440p** *(evita la resolución nativa Retina)* |
+| **Resolución dinámica** | **DLSS Equilibrado** *(con MetalFX)* o **FSR Calidad** |
+| **Preferencia de rendimiento** | **Tasa de fotogramas** |
+| **VSync · Profundidad de campo · Desenfoque de movimiento** | **Desactivado** |
 
-La carpeta Managed suele estar dentro de tu botella de CrossOver:
+## Problemas frecuentes
 
-```
-~/Library/Application Support/CrossOver/Bottles/<bottle-name>/drive_c/
-  Program Files (x86)/.../Cities2_Data/Managed
-```
+- **Mundo 3D negro en `v1.6.4f1`:** la interfaz funciona, el mapa está negro → cambia Gráficos a **DXMT** + **MSync** ([detalles](docs/troubleshooting.md#black-3d-world-on-v164f1)).
+- **Error `exit code null` del launcher (CrossOver 26.2+):** `patch.py` lo corrige → **cierra por completo y vuelve a abrir Steam** dentro de la botella tras parchear ([detalles](docs/troubleshooting.md#launcher-error-exit-code-null)).
+- **El launcher no se abre (biblioteca secundaria de Steam):** añade manualmente en los parámetros de lanzamiento de Steam: `%command% --use-angle=swiftshader --enable-unsafe-swiftshader` ([detalles](docs/troubleshooting.md#paradox-launcher-wont-open)).
+- **Cierres al escritorio sin error (`assert_cities2.exe_*.dmp`):** desactiva **DLSS (MetalFX)** en CrossOver ([detalles](docs/troubleshooting.md#desktop-crashes-with-metalfx-and-dlss)).
+- **Los mods eliminados reaparecen (versiones antiguas):** actualiza el patcher y ejecuta **Re-Patch** ([detalles](docs/troubleshooting.md#deleted-mods-reappear)).
 
-### Restaurar los DLL originales
+## Documentación
 
-Ejecuta `./patch.py` y selecciona **Restaurar archivos originales**: copiará cada `*.bak` de nuevo sobre su DLL.
-
-¿Prefieres hacerlo a mano? Las copias de seguridad son archivos planos:
-
-```bash
-cd "<path-to>/Cities2_Data/Managed"
-cp Backtrace.Unity.dll.bak Backtrace.Unity.dll
-cp Colossal.IO.dll.bak Colossal.IO.dll
-cp Colossal.IO.AssetDatabase.dll.bak Colossal.IO.AssetDatabase.dll
-cp Game.dll.bak Game.dll
-cp PDX.SDK.dll.bak PDX.SDK.dll
-```
-
----
-
-## Configuración de CrossOver para el mejor rendimiento
-
-Mi recomendación personal para los mejores gráficos/rendimiento en CrossOver 26:
-
-| Setting                       | Value                | Notes                                                                                                                                                                                               |
-|-------------------------------|----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Gráficos**                  | **D3DMetal**, o **DXMT** en v1.6.4f1 | CS2 usa DirectX 12. D3DMetal (del Apple Game Porting Toolkit) es el que mejor lo maneja; DXVK y wined3d son más lentos o no funcionan con DX12. En v1.6.4f1 D3DMetal puede mostrar el mundo en negro: en ese caso usa DXMT ([#18](https://github.com/alien-agent/cs2-macos-patcher/issues/18)). |
-| **Sincronización**           | **MSync**            | Sincronización basada en semáforos Mach. Confirmado como mejor que ESync para CS2.                                                                                                                                     |
-| **DLSS (impulsado por MetalFX)** | **Habilitado — pero desactívalo si CS2 se cierra inesperadamente**          | Nuevo en CrossOver 26; requiere que DLSS también esté habilitado dentro del juego; gran ganancia de FPS en Apple Silicon. ⚠️ **Puede provocar cierres inesperados nativos de D3DMetal a los pocos minutos de juego** en algunas configuraciones (resolución alta + ciudades pesadas o con muchos mods de assets): el juego se cierra al escritorio sin ningún diálogo de error y Steam escribe un `assert_cities2.exe_*.dmp`. Si te ocurre, ponlo en **Desactivado** (es el control de MetalFX); una sesión larga y limpia sin nuevos volcados confirma la solución.                                                                                       |
-| **Modo de Alta Resolución**      | **Activado (con la resolución del juego limitada)**               | Desactiva el duplicado de píxeles para que la interfaz se vea nítida en pantallas Retina. ⚠️ También permite que CS2 renderice a la resolución **nativa** de la pantalla: en monitores 5K/6K eso es un render de ~6K que arruina el rendimiento y agrava el cierre por MetalFX de arriba. Mantenlo **Activado solo si** limitas la **Resolución** dentro del juego a 1080p/1440p (consulta la [configuración dentro del juego](#configuración-gráfica-dentro-del-juego) más abajo); de lo contrario, ponlo en **Desactivado** en pantallas de alta resolución.                                                                                                                                     |
-| **Versión de Windows**           | **Windows 10 o 11** | No uses XP o 7: rompen las funciones del runtime .NET de las que depende el juego.                                                                                                                           |
-| **AVX**                       | **Habilitado**          | CrossOver 25+ expone AVX al juego mediante `ROSETTA_ADVERTISE_AVX=1`. Mejora el rendimiento en Apple Silicon bajo Rosetta.                                                                           |
-
-> **macOS Tahoe (26)** ofrece el mejor soporte para Metal 4 y todos los beneficios de DLSS/MetalFX. Bajo macOS
-> Sequoia (15.x) algunas características de Metal 4 no están disponibles.
-
----
-
-## Configuración gráfica dentro del juego
-
-Estos ajustes marcan la mayor diferencia para el rendimiento dentro del propio CS2.
-
-**Ajustes básicos:**
-
-| Setting                    | Value                                                                   | Notes                                                      |
-|----------------------------|-------------------------------------------------------------------------|------------------------------------------------------------|
-| **Modo de visualización**           | **Pantalla completa en ventana**                                                 | Más rápido que Pantalla completa exclusiva                           |
-| **Resolución**             | **1080p o 1440p**                                                      | No uses la resolución nativa de Retina: arruina el rendimiento |
-| **VSync**                  | **Desactivado**                                                            |                                                            |
-| **Preferencia de rendimiento** | **Tasa de fotogramas**                                                          |                                                            |
-| **Resolución dinámica**     | **DLSS Equilibrado** (si MetalFX está activado arriba), de lo contrario **Calidad FSR** |                                                            |
-| **Profundidad de campo**         | **Desactivado**                                                            | Uno de los efectos más pesados en CS2                         |
-| **Desenfoque de movimiento**            | **Desactivado**                                                            | Un buen impulso de rendimiento sin coste                             |
-
----
-
-## Detalles técnicos
-
-Para una explicación completa de cada error de Wine que este parche evita y cómo funciona cada corrección a nivel de IL, consulta [docs/technical.md](docs/technical.md).
-
----
+- **[Solución de problemas y compatibilidad](docs/troubleshooting.md)** *(en)* — versiones probadas, soluciones detalladas, restauración manual
+- **[Referencia técnica](docs/technical.md)** *(en)* — fallos de Wine, índice de parches IL, depuración y verificación
 
 ## Créditos
 
-Este parche se apoya en el trabajo de:
-
-- **[alexqzd/cs2-crossover-patcher](https://github.com/alexqzd/cs2-crossover-patcher)** — el
-  parche original para CrossOver y las correcciones base de `Colossal.IO.dll`,
-  `Colossal.IO.AssetDatabase.dll` y Paradox Mods.
-- **[icetear/cs2-net-snap-fix](https://github.com/icetear/cs2-net-snap-fix)** — el
-  descubrimiento de la causa raíz del error de fijación de redes elevadas (Rosetta compilando
-  incorrectamente el código SIMD Burst de Unity), sobre el que se construye la corrección de
-  este parche.
-
-Gracias a ambos por haberlo resuelto primero.
+Basado en [alexqzd/cs2-crossover-patcher](https://github.com/alexqzd/cs2-crossover-patcher) (correcciones originales para CrossOver y Paradox Mods) e [icetear/cs2-net-snap-fix](https://github.com/icetear/cs2-net-snap-fix) (causa raíz del error de fijación de redes en Rosetta/Burst SIMD). Gracias a los jugadores que compartieron soluciones y pruebas en nuevas versiones ([#18](https://github.com/alien-agent/cs2-macos-patcher/issues/18), [#19](https://github.com/alien-agent/cs2-macos-patcher/issues/19), [#20](https://github.com/alien-agent/cs2-macos-patcher/issues/20)).
