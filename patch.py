@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Cities: Skylines 2 — macOS / Wine Patcher
-Tested: CrossOver 26 · Game v1.5.8f1
+Tested: CrossOver 26.x · Game v1.5.8f1–v1.7.0f1
 """
 
 import os
@@ -790,7 +790,7 @@ def menu(title, options):
 def main():
     print(cyan(bold("=================================================")))
     print(cyan(bold("  Cities: Skylines 2 — macOS / Wine Patcher")))
-    print(cyan(bold("  Tested: CrossOver 26 · Game v1.5.8f1–v1.6.0f1")))
+    print(cyan(bold("  Tested: CrossOver 26.x · Game v1.5.8f1–v1.7.0f1")))
     print(cyan(bold("=================================================")))
     print()
 

@@ -1,3 +1,5 @@
+← [README](../README.md) · [Troubleshooting & Compatibility](troubleshooting.md) · **Technical Reference**
+
 # Technical reference
 
 The **canonical documentation for every fix lives in its source file** under
