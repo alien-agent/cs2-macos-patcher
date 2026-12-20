@@ -18,6 +18,7 @@ import json
 import re
 import shlex
 import tempfile
+from pathlib import Path
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PATCHER_PROJECT = os.path.join(SCRIPT_DIR, "cs2patcher")
@@ -787,6 +788,62 @@ def menu(title, options):
 # Main
 # ──────────────────────────────────────────────────────────────────────────────
 
+def worker_profile(managed_dir):
+    """Try nine workers independently of the DLL and launcher fixes."""
+    managed = Path(managed_dir).absolute()
+    if managed.name != "Managed" or managed.parent.name != "Cities2_Data" or managed.is_symlink():
+        raise ValueError("Select the game's Cities2_Data/Managed directory.")
+    boot = managed.parent / "boot.config"
+    backup = boot.with_name("boot.config.cs2patch-original")
+    if boot.is_symlink() or backup.is_symlink() or not boot.is_file():
+        raise ValueError("Expected a regular boot.config and no symlinks.")
+    current = boot.read_bytes()
+    saved = backup.exists()
+    if saved and not backup.is_file():
+        raise ValueError("Expected a regular worker backup.")
+    stock = backup.read_bytes() if saved else current
+    if not stock.strip() or b"\0" in stock or b"job-worker-count" in stock.lower():
+        raise ValueError("Empty, unsupported or already customized boot.config. Leaving it alone.")
+    tuned = stock + (b"" if stock.endswith(b"\n") else b"\n") + b"job-worker-count=9\n"
+    restore = saved and current == tuned
+    if not restore and current != stock:
+        raise ValueError("boot.config changed since tuning. Check the backup before retrying.")
+
+    print(f"Close the game first. Selected file: {shorten(str(boot))}")
+    if restore:
+        action = "Restore boot.config from the worker backup"
+    else:
+        print("Nine workers improved frame pacing on one M2 Max. Other systems may run slower.")
+        print(f"Original file will be kept as {backup.name}")
+        action = "Add job-worker-count=9"
+    if menu("Change Unity workers?", [action, "Cancel"]) != 0:
+        return
+
+    if boot.is_symlink() or boot.read_bytes() != current or backup.is_symlink() or (
+            saved and backup.read_bytes() != stock):
+        raise ValueError("Files changed during preview. Please retry.")
+    if restore:
+        os.replace(backup, boot)
+    else:
+        # Keep the original inode. If replacement fails, the identical backup
+        # and live file are safe to retry on the next invocation.
+        with tempfile.NamedTemporaryFile(dir=boot.parent, delete=False) as f:
+            temp = Path(f.name)
+        try:
+            temp.write_bytes(tuned)
+            shutil.copymode(boot, temp)
+            if not saved:
+                os.link(boot, backup)
+            if boot.read_bytes() != stock or backup.read_bytes() != stock:
+                raise ValueError("Files changed before applying. Please retry.")
+            os.replace(temp, boot)
+        finally:
+            if temp.exists():
+                temp.unlink()
+    print(green("Restored boot.config." if restore else
+                "Nine workers enabled. Run ./patch.py --workers again to restore."))
+
+
 def main():
     print(cyan(bold("=================================================")))
     print(cyan(bold("  Cities: Skylines 2 — macOS / Wine Patcher")))
@@ -796,9 +853,13 @@ def main():
 
     # ── Step 1: locate game ──────────────────────────────────────────────────
     # CLI override: python3 patch.py <managed-dir>
-    cli_path = sys.argv[1] if len(sys.argv) > 1 else None
+    workers = sys.argv[1:2] == ["--workers"]
+    args = sys.argv[2:] if workers else sys.argv[1:]
+    cli_path = args[0] if args else None
     if cli_path:
         cli_path = _clean_path(cli_path)
+    if workers and args and (len(args) != 1 or not os.path.isdir(cli_path)):
+        sys.exit("Usage: ./patch.py --workers [path/to/Cities2_Data/Managed]")
 
     if cli_path and os.path.isdir(cli_path):
         print(f"Using path from argument:\n  {shorten(cli_path)}\n")
@@ -826,6 +887,13 @@ def main():
     if not _is_valid_managed(managed_dir):
         print(red(f"\n  '{managed_dir}' does not look like a valid Managed directory."))
         sys.exit(1)
+
+    if workers:
+        try:
+            worker_profile(managed_dir)
+        except (OSError, ValueError) as exc:
+            sys.exit(f"Worker setting unchanged: {exc}")
+        return
 
     # ── Current patch status ─────────────────────────────────────────────────
     state = {d: dll_state(managed_dir, d) for d in DLLS}
