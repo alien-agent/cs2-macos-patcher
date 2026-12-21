@@ -29,6 +29,24 @@ git clone https://github.com/alien-agent/cs2-macos-patcher && cd cs2-macos-patch
 | Undo all changes | `./patch.py` → Restore original files |
 | Game not found | `./patch.py "/path/to/Cities2_Data/Managed"` |
 
+### Optional frame pacing experiment
+
+With the game closed, run `./patch.py --workers` to preview a nine-worker Unity
+configuration. You can pass the path to `Cities2_Data/Managed` after the flag.
+Run the same command again to restore the original `boot.config`. This option
+is independent of Patch, Re-Patch and Restore and requires no .NET installation.
+
+On one M2 Max at 1920×1200 with D3DMetal and Direct3D 11, four paired
+benchmarks on v1.7.0f1 recorded 50 frames over 100 ms at the default worker
+count and 41 with nine workers. Average FPS rose from 19.27 to 19.46.
+Results may differ with other CPUs and cities. Compare the same save before
+and after, checking both frame pacing and simulation speed.
+
+Existing worker overrides are left alone. The original is saved beside the
+file as `boot.config.cs2patch-original`. If Steam updates the file, the tool
+refuses to restore a mismatched backup. Move that backup aside before trying
+the option on the new version.
+
 ## Recommended settings
 
 ### CrossOver bottle
